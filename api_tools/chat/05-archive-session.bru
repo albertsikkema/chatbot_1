@@ -1,0 +1,38 @@
+meta {
+  name: Archive Session
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/chat/sessions/{{sessionId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns archived status", () => {
+    expect(res.body.status).to.equal('archived');
+  });
+}
+
+docs {
+  Archive a chat session (soft delete).
+
+  Path Parameters:
+  - session_id: MongoDB ObjectId (24 hex chars)
+
+  Response:
+  - status: "archived"
+
+  Returns 404 if session not found or not owned by user.
+  Requires authentication via Bearer token or session cookie.
+}

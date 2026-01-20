@@ -1,0 +1,57 @@
+meta {
+  name: Chat Complete (Non-Streaming)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "prompt": "Find the sample documents and show me the content and the id of the documents",
+    "session_id": null
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns complete response", () => {
+    expect(res.body.response).to.exist;
+    expect(res.body.session_id).to.exist;
+    expect(res.body.usage).to.exist;
+    expect(res.body.usage.input_tokens).to.be.a('number');
+    expect(res.body.usage.output_tokens).to.be.a('number');
+    expect(res.body.usage.total_tokens).to.be.a('number');
+  });
+}
+
+docs {
+  Non-streaming chat endpoint that returns complete response.
+
+  Request Body:
+  - prompt: The user's message (1-10000 chars)
+  - session_id: Optional MongoDB ObjectId to continue existing session
+
+  Response:
+  - response: The AI's complete response
+  - session_id: Session ID for continuation
+  - usage: Token usage statistics (input_tokens, output_tokens, total_tokens)
+
+  Error Responses:
+  - 503: Service temporarily unavailable
+  - 404: Session not found (invalid session_id)
+
+  Rate limit: 30 requests/minute
+  Requires authentication via Bearer token or session cookie.
+}

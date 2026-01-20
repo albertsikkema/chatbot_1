@@ -1,0 +1,52 @@
+meta {
+  name: Stream Chat (SSE)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/chat/stream
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "prompt": "Hello! Tell me about yourself.",
+    "session_id": null
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns SSE stream", () => {
+    expect(res.headers['content-type']).to.include('text/event-stream');
+  });
+}
+
+docs {
+  Stream a chat response using Server-Sent Events (SSE).
+
+  Request Body:
+  - prompt: The user's message (1-10000 chars)
+  - session_id: Optional MongoDB ObjectId (24 hex chars) to continue existing session
+
+  Response:
+  - SSE stream with data: chunks
+  - Final message: data: [DONE]
+  - Session ID included in stream: [SESSION_ID:...]
+
+  Error Responses:
+  - 503: Service temporarily unavailable
+  - 404: Session not found (invalid session_id)
+
+  Rate limit: 30 requests/minute
+  Requires authentication via Bearer token or session cookie.
+}

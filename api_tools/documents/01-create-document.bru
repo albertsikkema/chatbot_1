@@ -1,0 +1,58 @@
+meta {
+  name: Create Document
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/documents
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "title": "Project README",
+    "content": "This is a sample document that will be indexed for search and RAG purposes.",
+    "doc_type": "text",
+    "metadata": {
+      "source": "manual_upload",
+      "category": "documentation"
+    }
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns document ID", () => {
+    expect(res.body.id).to.exist;
+    expect(res.body.title).to.exist;
+    expect(res.body.doc_type).to.exist;
+  });
+}
+
+docs {
+  Index a new document for search and RAG.
+
+  Request Body:
+  - title: Document title (1-500 chars)
+  - content: Document content (1-1MB)
+  - doc_type: Type of document - one of: text, markdown, code, note
+  - metadata: Optional key-value pairs (max 100 keys)
+
+  Response:
+  - id: Generated document ID (UUID)
+  - title: Document title
+  - doc_type: Document type
+
+  Documents are indexed asynchronously by Meilisearch.
+  Rate limit: 60 requests/minute
+  Requires authentication via Bearer token or session cookie.
+}

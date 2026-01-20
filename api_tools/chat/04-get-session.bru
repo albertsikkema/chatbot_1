@@ -1,0 +1,49 @@
+meta {
+  name: Get Session Details
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/chat/sessions/{{sessionId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns session with messages", () => {
+    expect(res.body.id).to.exist;
+    expect(res.body.model).to.exist;
+    expect(res.body.messages).to.be.an('array');
+    if (res.body.messages.length > 0) {
+      expect(res.body.messages[0].role).to.exist;
+      expect(res.body.messages[0].content).to.exist;
+      expect(res.body.messages[0].created_at).to.exist;
+    }
+  });
+}
+
+docs {
+  Get a specific chat session with all messages.
+
+  Path Parameters:
+  - session_id: MongoDB ObjectId (24 hex chars)
+
+  Response:
+  - id: Session ID
+  - title: Session title (optional)
+  - model: Model used
+  - created_at: ISO timestamp
+  - messages: Array of messages with role, content, created_at
+
+  Returns 404 if session not found or not owned by user.
+  Requires authentication via Bearer token or session cookie.
+}

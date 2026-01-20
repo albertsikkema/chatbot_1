@@ -1,0 +1,55 @@
+meta {
+  name: Update User (Admin)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "username": "updatedusername",
+    "is_admin": false,
+    "is_active": true
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns updated user", () => {
+    expect(res.body.username).to.equal("updatedusername");
+  });
+
+  test("Includes admin fields", () => {
+    expect(res.body.is_admin).to.exist;
+    expect(res.body.is_active).to.exist;
+  });
+}
+
+docs {
+  Update a user (admin only).
+
+  Path parameters:
+  - user_id: MongoDB ObjectId
+
+  Fields (all optional):
+  - username: string
+  - is_admin: boolean
+  - is_active: boolean
+
+  Note: Email cannot be changed after account creation.
+  Admins cannot remove their own admin status or delete themselves.
+  Requires admin authentication.
+}

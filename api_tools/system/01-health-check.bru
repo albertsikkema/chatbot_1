@@ -1,0 +1,34 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/health
+}
+
+headers {
+  Content-Type: application/json
+}
+
+docs {
+  Health check endpoint with database status.
+
+  This endpoint is exempt from rate limiting.
+  Returns:
+  - status: "healthy" or "unhealthy"
+
+  Database connection is checked with a 5-second timeout.
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns health status", () => {
+    expect(res.body.status).to.exist;
+    expect(res.body.status).to.be.oneOf(['healthy', 'unhealthy']);
+  });
+}

@@ -1,0 +1,52 @@
+meta {
+  name: Create User (Admin)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/users
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "newuser@example.com",
+    "username": "newuser",
+    "is_admin": false
+  }
+}
+
+tests {
+  test("Status is 201", () => {
+    expect(res.status).to.equal(201);
+  });
+
+  test("Returns created user", () => {
+    expect(res.body.id).to.exist;
+    expect(res.body.email).to.equal("newuser@example.com");
+  });
+
+  test("Save user ID", () => {
+    bru.setVar("newUserId", res.body.id);
+  });
+}
+
+docs {
+  Create a new user (admin only).
+
+  Required fields:
+  - email: string (email format)
+
+  Optional fields:
+  - username: string
+  - is_admin: boolean (default: false)
+
+  Requires admin authentication.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: Log In
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "test@example.com"
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns success message", () => {
+    expect(res.body.message).to.exist;
+  });
+}
+
+docs {
+  Request a magic link login.
+  Sends an email with a login link to the provided address.
+
+  Rate limited to 3 requests per minute per IP.
+}

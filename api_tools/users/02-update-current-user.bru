@@ -1,0 +1,46 @@
+meta {
+  name: Update Current User
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "username": "myusername"
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns updated user", () => {
+    expect(res.body.username).to.equal("myusername");
+    expect(res.body.email).to.exist;
+  });
+}
+
+docs {
+  Update the current user's profile (username only).
+
+  Fields:
+  - username: string (optional)
+
+  Note: Email cannot be changed after account creation.
+
+  Response varies by user type:
+  - Regular users: id, email, username, created_at, last_login
+  - Admin users: All above fields + is_admin, is_active
+}

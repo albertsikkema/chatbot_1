@@ -1,0 +1,10 @@
+# Gitleaks Ignore File
+# Fingerprints are generated from the Gitleaks output when a secret is detected.
+# Format: filename:rule-id:line-number
+# Example: src/config.py:generic-api-key:42
+
+# Add fingerprints here to suppress false positives
+
+# Bruno API test tokens (not real secrets)
+api_tools/collection.bru:generic-api-key:7
+api_tools/auth/Verify.bru:generic-api-key:18

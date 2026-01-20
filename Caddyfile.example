@@ -1,0 +1,108 @@
+# Caddy Configuration Example for FastAPI Backend
+#
+# This file shows how to configure Caddy as a reverse proxy for the FastAPI application.
+# Caddy automatically handles:
+# - X-Forwarded-For (client IP forwarding)
+# - X-Forwarded-Proto (http/https protocol)
+# - X-Forwarded-Host (original host header)
+# - Automatic HTTPS with Let's Encrypt
+#
+# Usage:
+#   1. Copy this file to Caddyfile: cp Caddyfile.example Caddyfile
+#   2. Replace "example.com" with your actual domain
+#   3. Adjust the backend port if needed (default: 8000)
+#   4. Run: caddy run
+
+# Development Configuration (HTTP only)
+localhost:80 {
+    reverse_proxy localhost:8000 {
+        # Health check to backend
+        health_uri /health
+        health_interval 10s
+        health_timeout 2s
+    }
+
+    # Optional: Custom error pages
+    handle_errors {
+        @5xx expression {http.error.status_code} >= 500
+        respond @5xx "Backend service unavailable" 503
+    }
+
+    # Optional: Request logging
+    log {
+        output file /var/log/caddy/access.log
+        format json
+    }
+}
+
+# Production Configuration (HTTPS with automatic certificates)
+# example.com {
+#     # Automatic HTTPS with Let's Encrypt
+#     # Caddy will obtain and renew certificates automatically
+#
+#     reverse_proxy localhost:8000 {
+#         # Load balancing (if running multiple instances)
+#         # lb_policy least_conn
+#
+#         # Health check
+#         health_uri /health
+#         health_interval 10s
+#         health_timeout 2s
+#         health_status 200
+#
+#         # Optional: Custom headers to backend
+#         header_up X-Real-IP {remote_host}
+#         header_up X-Forwarded-Port {http.request.port}
+#     }
+#
+#     # Security headers
+#     header {
+#         # Prevent clickjacking
+#         X-Frame-Options "SAMEORIGIN"
+#         # XSS protection
+#         X-Content-Type-Options "nosniff"
+#         # HTTPS only (adjust max-age as needed)
+#         Strict-Transport-Security "max-age=31536000; includeSubDomains"
+#     }
+#
+#     # Rate limiting at proxy level (optional, in addition to app-level)
+#     # Note: This is different from the SlowAPI rate limiting in the backend
+#     # rate_limit {
+#     #     zone backend_limit {
+#     #         key {remote_host}
+#     #         events 1000
+#     #         window 1m
+#     #     }
+#     # }
+#
+#     # Logging
+#     log {
+#         output file /var/log/caddy/example.com.log {
+#             roll_size 100mb
+#             roll_keep 5
+#             roll_keep_days 30
+#         }
+#         format json
+#         level INFO
+#     }
+# }
+
+# Static files (if you have a frontend)
+# example.com {
+#     root * /var/www/frontend/dist
+#     encode gzip
+#     file_server
+#
+#     # API requests go to backend
+#     reverse_proxy /api/* localhost:8000
+#     reverse_proxy /health localhost:8000
+# }
+
+# Multiple backends with load balancing
+# api.example.com {
+#     reverse_proxy localhost:8000 localhost:8001 localhost:8002 {
+#         lb_policy least_conn
+#         health_uri /health
+#         health_interval 5s
+#     }
+# }

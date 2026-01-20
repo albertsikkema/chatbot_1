@@ -1,0 +1,54 @@
+meta {
+  name: List Chat Sessions
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/chat/sessions?limit=50&offset=0
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+params:query {
+  limit: 50
+  offset: 0
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns array of sessions", () => {
+    expect(res.body).to.be.an('array');
+    if (res.body.length > 0) {
+      expect(res.body[0].id).to.exist;
+      expect(res.body[0].model).to.exist;
+      expect(res.body[0].message_count).to.be.a('number');
+      expect(res.body[0].created_at).to.exist;
+    }
+  });
+}
+
+docs {
+  List user's active chat sessions.
+
+  Query Parameters:
+  - limit: Max results (default: 50)
+  - offset: Skip N results (default: 0)
+
+  Response: Array of sessions with:
+  - id: Session ID
+  - title: Session title (optional)
+  - model: Model used (e.g., "gpt-4o")
+  - message_count: Number of messages in session
+  - created_at: ISO timestamp
+  - last_message_at: ISO timestamp of last message
+
+  Requires authentication via Bearer token or session cookie.
+}

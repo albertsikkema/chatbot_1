@@ -1,0 +1,38 @@
+meta {
+  name: Get Current User
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns user profile", () => {
+    expect(res.body.id).to.exist;
+    expect(res.body.email).to.exist;
+    expect(res.body.username).to.exist;
+    expect(res.body.created_at).to.exist;
+  });
+}
+
+docs {
+  Get the current user's profile.
+
+  Response varies by user type:
+  - Regular users: id, email, username, created_at, last_login
+  - Admin users: All above fields + is_admin, is_active
+
+  Requires authentication via Bearer token or session cookie.
+}

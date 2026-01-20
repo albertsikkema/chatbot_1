@@ -1,0 +1,39 @@
+meta {
+  name: Delete Document
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/documents/{{docId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns deleted status", () => {
+    expect(res.body.status).to.equal('deleted');
+  });
+}
+
+docs {
+  Delete a document from the index.
+
+  Path Parameters:
+  - doc_id: Document UUID
+
+  Response:
+  - status: "deleted"
+
+  Returns 404 if document not found or not owned by user.
+  Rate limit: 30 requests/minute
+  Requires authentication via Bearer token or session cookie.
+}

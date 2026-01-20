@@ -1,0 +1,65 @@
+# .gitleaks.toml
+# Gitleaks configuration - extends default rules
+# See: https://github.com/gitleaks/gitleaks
+
+title = "Project Gitleaks Config"
+
+[extend]
+useDefault = true
+
+# =============================================================================
+# Global Allowlists - paths excluded from all rules
+# =============================================================================
+[[allowlists]]
+description = "Dependency and generated files"
+paths = [
+    '''\.git/.*''',
+    '''node_modules/.*''',
+    '''vendor/.*''',
+    '''\.venv/.*''',
+    '''venv/.*''',
+    '''__pycache__/.*''',
+    '''\.pyc$''',
+    '''uv\.lock$''',
+    '''poetry\.lock$''',
+    '''package-lock\.json$''',
+    '''yarn\.lock$''',
+    '''pnpm-lock\.yaml$''',
+]
+
+[[allowlists]]
+description = "Common false positives"
+regexTarget = "match"
+regexes = [
+    # Placeholder patterns
+    '''^(true|false|null|undefined|none|nil)$''',
+    # Environment variable references
+    '''^\$\{[A-Z_]+\}$''',
+    '''^\$[A-Z_]+$''',
+    # Example/placeholder values
+    '''(?i)(example|sample|dummy|test|placeholder|your[_-]?key|xxx+|\.\.\.+)''',
+]
+stopwords = [
+    "example",
+    "sample",
+    "placeholder",
+    "your_api_key",
+    "your-api-key",
+    "changeme",
+    "password123",
+    "secretkey",
+]
+
+# =============================================================================
+# Test file allowlist - less strict for test fixtures
+# =============================================================================
+[[allowlists]]
+description = "Test files and fixtures"
+paths = [
+    '''tests?/.*''',
+    '''.*_test\.py$''',
+    '''test_.*\.py$''',
+    '''.*\.test\..*$''',
+    '''testdata/.*''',
+    '''fixtures?/.*''',
+]

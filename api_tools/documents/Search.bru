@@ -1,0 +1,61 @@
+meta {
+  name: Search
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/documents/search
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "query": "authentication security",
+    "limit": 10,
+    "semantic_ratio": 0.5,
+    "doc_type": null
+  }
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns search results", () => {
+    expect(res.body.results).to.be.an('array');
+    if (res.body.results.length > 0) {
+      expect(res.body.results[0].id).to.exist;
+      expect(res.body.results[0].title).to.exist;
+      expect(res.body.results[0].content).to.exist;
+    }
+  });
+}
+
+docs {
+  Search documents using hybrid search (keyword + semantic).
+
+  Request Body:
+  - query: Search query (1-500 chars)
+  - limit: Max results (1-100, default: 10)
+  - semantic_ratio: Semantic vs keyword weight (0.0-1.0, default: 0.5)
+    * 0.0 = keyword-only search
+    * 1.0 = semantic-only search (requires OpenAI embeddings)
+    * 0.5 = balanced hybrid search
+  - doc_type: Optional filter by type (text, markdown, code, note)
+
+  Response:
+  - results: Array of matching documents with:
+    * id, title, content, type, metadata
+    * _rankingScore: Relevance score
+
+  Semantic search requires OpenAI API key configuration.
+  Rate limit: 120 requests/minute
+  Requires authentication via Bearer token or session cookie.
+}

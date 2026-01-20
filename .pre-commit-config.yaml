@@ -1,0 +1,87 @@
+# .pre-commit-config.yaml
+# See https://pre-commit.com for more information
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  # ==========================================================================
+  # Standard pre-commit hooks (file hygiene)
+  # ==========================================================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-ast
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+        args: ['--unsafe']
+      - id: check-json
+      - id: debug-statements
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: ['--markdown-linebreak-ext=md']
+
+  # ==========================================================================
+  # Secret detection (comprehensive)
+  # ==========================================================================
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # ==========================================================================
+  # Ruff - Linting and Formatting (replaces Black, isort, Flake8)
+  # ==========================================================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.13
+    hooks:
+      - id: ruff-check
+        args: ['--fix', '--exit-non-zero-on-fix']
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  # ==========================================================================
+  # Local hooks (uv sync, cleanup, and testing)
+  # ==========================================================================
+  - repo: local
+    hooks:
+      # Sync uv.lock when pyproject.toml changes
+      - id: uv-lock
+        name: Sync uv.lock
+        entry: bash -c 'cd backend && uv lock'
+        language: system
+        files: ^backend/pyproject\.toml$
+        pass_filenames: false
+
+      # Remove __pycache__ and .pyc files
+      - id: remove-pycache
+        name: Remove __pycache__ and .pyc files
+        entry: bash -c 'find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null; find . -type f -name "*.pyc" -delete 2>/dev/null; exit 0'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      # Run fast tests on commit (skip slow tests)
+      - id: pytest
+        name: Run tests (fast)
+        entry: bash -c 'cd backend && uv run pytest -m "not slow" -x -q --tb=short'
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      # Run all tests with coverage on push (including slow tests)
+      - id: pytest-coverage
+        name: Run tests with coverage (80% minimum, includes slow tests)
+        entry: bash -c 'cd backend && uv run pytest --cov --cov-fail-under=80'
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

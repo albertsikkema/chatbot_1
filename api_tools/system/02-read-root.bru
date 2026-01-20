@@ -1,0 +1,27 @@
+meta {
+  name: Read Root
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/
+}
+
+headers {
+  Content-Type: application/json
+}
+
+docs {
+  Root endpoint - returns a simple greeting.
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns Hello World", () => {
+    expect(res.body.Hello).to.equal("World");
+  });
+}

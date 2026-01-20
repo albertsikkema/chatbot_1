@@ -1,0 +1,41 @@
+meta {
+  name: List All Users (Admin)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/users?skip=0&limit=50
+  body: none
+  auth: none
+}
+
+params:query {
+  skip: 0
+  limit: 50
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns user list", () => {
+    expect(res.body.users).to.be.an('array');
+    expect(res.body.total).to.be.a('number');
+  });
+}
+
+docs {
+  List all users (admin only).
+
+  Query parameters:
+  - skip: Number to skip (default: 0)
+  - limit: Max to return (default: 50)
+
+  Requires admin authentication.
+}

@@ -1,0 +1,43 @@
+meta {
+  name: Verify
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/auth/verify?token={{magicToken}}
+  body: none
+  auth: none
+}
+
+params:query {
+  token: {{magicToken}}
+}
+
+vars:pre-request {
+  magicToken: InRlc3R1c2VyM0BleGFtcGxlLmNvbSI.aW4_Zg.CwoXiXpx4l2yuvVkecPZgIi9iNo
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns access token", () => {
+    expect(res.body.access_token).to.exist;
+    expect(res.body.token_type).to.equal("bearer");
+  });
+
+  test("Save access token", () => {
+    bru.setVar("accessToken", res.body.access_token);
+  });
+}
+
+docs {
+  Verify a magic link token and create a session.
+  Sets session cookie and returns session token for API usage.
+
+  Rate limited to 5 requests per minute per IP.
+
+  Note: Set {{magicToken}} variable from email or logs first.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Logout
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns success message", () => {
+    expect(res.body.message).to.equal("Logged out successfully");
+  });
+}
+
+docs {
+  Log out the current user by invalidating their session.
+  Requires authentication via Bearer token or session cookie.
+}

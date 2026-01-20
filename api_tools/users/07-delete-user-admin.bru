@@ -1,0 +1,31 @@
+meta {
+  name: Delete User (Admin)
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/users/{{newUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 204", () => {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Delete a user (admin only).
+
+  Path parameters:
+  - user_id: MongoDB ObjectId
+
+  Admins cannot delete themselves.
+  Requires admin authentication.
+}

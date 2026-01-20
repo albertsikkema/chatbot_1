@@ -1,0 +1,50 @@
+meta {
+  name: List Documents
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/documents?limit=50&offset=0
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+params:query {
+  limit: 50
+  offset: 0
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns documents list", () => {
+    expect(res.body.documents).to.be.an('array');
+    if (res.body.documents.length > 0) {
+      expect(res.body.documents[0].id).to.exist;
+      expect(res.body.documents[0].title).to.exist;
+      expect(res.body.documents[0].type).to.exist;
+    }
+  });
+}
+
+docs {
+  List user's indexed documents.
+
+  Query Parameters:
+  - limit: Max results (default: 50)
+  - offset: Skip N results (default: 0)
+
+  Response:
+  - documents: Array with id, title, type, created_at
+
+  Only returns document metadata, not full content.
+  Use search endpoint to retrieve full content.
+  Requires authentication via Bearer token or session cookie.
+}

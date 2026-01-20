@@ -1,0 +1,41 @@
+meta {
+  name: Get Token Usage Stats
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/chat/usage
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+tests {
+  test("Status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns usage statistics", () => {
+    expect(res.body.prompt_tokens).to.be.a('number');
+    expect(res.body.completion_tokens).to.be.a('number');
+    expect(res.body.total_tokens).to.be.a('number');
+    expect(res.body.request_count).to.be.a('number');
+  });
+}
+
+docs {
+  Get aggregated token usage statistics for current user.
+
+  Response:
+  - prompt_tokens: Total input tokens consumed
+  - completion_tokens: Total output tokens consumed
+  - total_tokens: Sum of prompt + completion tokens
+  - request_count: Number of chat requests made
+
+  Useful for monitoring API costs and usage patterns.
+  Requires authentication via Bearer token or session cookie.
+}
