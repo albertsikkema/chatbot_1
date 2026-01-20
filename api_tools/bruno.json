@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "Project Template",
+  "name": "Chatbot 1",
   "type": "collection",
   "ignore": [
     "node_modules",

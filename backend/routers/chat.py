@@ -1,5 +1,6 @@
 """Chat API endpoints with streaming support."""
 
+import json
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -70,21 +71,20 @@ async def chat_stream(
                 prompt=body.prompt,
                 session_id=body.session_id,
             ):
-                yield f"data: {chunk}\n\n"
-            yield "data: [DONE]\n\n"
+                yield f"data: {json.dumps(chunk)}\n\n"
         except ValueError as e:
             # Client error - expected scenario (invalid session, etc.)
             logger.warning(
                 f"Chat stream validation error for user {current_user.id}: {e}"
             )
-            yield f"event: error\ndata: {e!s}\n\n"
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
         except Exception as e:
             # Unexpected error - log for debugging
             logger.error(
                 f"Chat stream unexpected error for user {current_user.id}: {e}",
                 exc_info=True,
             )
-            yield "event: error\ndata: An unexpected error occurred\n\n"
+            yield f"data: {json.dumps({'error': 'An unexpected error occurred'})}\n\n"
 
     return StreamingResponse(
         generate(),

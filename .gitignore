@@ -74,3 +74,4 @@ thoughts/.claude/
 .env.claude
 thoughts/
 examples/
+.claude/

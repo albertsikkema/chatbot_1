@@ -3,31 +3,23 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 
-## Codebase Index
+## REQUIRED: Read Codebase Index First
 
-**IMPORTANT**: Before searching the codebase with Grep, Glob, or Explore, first read the codebase index:
+**IMPORTANT**: **Before starting ANY task**, especially before searching the codebase with Grep, Glob, or Explore, first read these index files:
 
-**`thoughts/codebase/codebase_overview_backend_py.md`**
+- **`thoughts/codebase/codebase_overview_backend_py.md`** - Complete map of all Python functions, classes, and call relationships
+- **`thoughts/codebase/codebase_overview_frontend_js_ts.md`** - Frontend components, hooks, and dependency graph
+- **`thoughts/codebase/openapi.json`** - FastAPI OpenAPI schema
 
-This index contains:
-- **Most Used Symbols**: Top functions/classes by usage count
+These files contain the full codebase structure with function signatures, caller information, and dependency graphs. Reading them first prevents unnecessary exploration and ensures accurate understanding:
+- **Most Used Symbols**: Top functions/components by usage count
 - **Library Files**: All exports with descriptions and "used by" references
 - **API Endpoints**: All REST API routes
 - **Dependency Graph**: Which files are most imported
 
-Reading the index first saves tokens and improves accuracy.
+Reading the index first is faster, improves accuracy and saves tokens.
 
 
-## REQUIRED: Read Codebase Index First
-
-**Before starting ANY task**, read these generated index files:
-
-- **`thoughts/codebase/codebase_overview_backend_py.md`** - Complete map of all functions, classes, call relationships
-- **`thoughts/codebase/openapi.json`** - FastAPI OpenAPI schema
-
-These files contain the full codebase structure with function signatures, caller information, and dependency graphs. Reading them first prevents unnecessary exploration and ensures accurate understanding.
-
-Regenerate with `/index_codebase`.
 
 ## Build & Development Commands
 

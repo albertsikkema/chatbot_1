@@ -335,8 +335,13 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
         user_id: str,
         prompt: str,
         session_id: str | None = None,
-    ) -> AsyncIterator[str]:
+    ) -> AsyncIterator[dict]:
         """Stream a chat response, storing conversation in MongoDB.
+
+        Yields JSON-serializable dicts:
+        - {"session_id": "..."} - First chunk with session ID
+        - {"content": "..."} - Text content chunks
+        - {"done": true, "usage": {...}} - Final chunk with usage stats
 
         Automatic summarization flow:
         1. Load session from DB
@@ -355,6 +360,9 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
                 raise ValueError(f"Session {session_id} not found")
         else:
             session = await self.create_session(user_id)
+
+        # Yield session ID first so client can track it
+        yield {"session_id": str(session.id)}
 
         # Check if summarization is needed and perform it
         # This is where the magic happens - old messages get compressed
@@ -385,7 +393,7 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
             ) as result:
                 async for text in result.stream_text(delta=True, debounce_by=0.01):
                     collected_content.append(text)
-                    yield text
+                    yield {"content": text}
 
                 # Get usage stats
                 usage = result.usage()
@@ -406,8 +414,15 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
                 usage=usage,
             )
 
-            # Yield session ID for client
-            yield f"\n\n[SESSION_ID:{session.id}]"
+            # Yield final chunk with usage stats
+            yield {
+                "done": True,
+                "usage": {
+                    "prompt_tokens": usage.input_tokens or 0,
+                    "completion_tokens": usage.output_tokens or 0,
+                    "total_tokens": usage.total_tokens or 0,
+                },
+            }
 
         except Exception as e:
             logger.error(f"Chat stream error: {e}")
