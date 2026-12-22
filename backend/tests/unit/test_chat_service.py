@@ -344,3 +344,60 @@ class TestPrepareMessageHistory:
         assert len(result) == 1
         assert isinstance(result[0], ModelRequest)
         assert isinstance(result[0].parts[0], SystemPromptPart)
+
+
+class TestTokenUsageWithRealAgent:
+    """Token counts flow from a real pydantic-ai run into the response and DB.
+
+    Uses pydantic-ai's TestModel (no network) so a rename in the usage API,
+    or use of a deprecated call form, fails here instead of being hidden by
+    MagicMock attributes. pydantic-ai's own deprecation warning subclasses
+    UserWarning, so both categories are turned into errors.
+    """
+
+    pytestmark = [
+        pytest.mark.filterwarnings("error::DeprecationWarning"),
+        pytest.mark.filterwarnings("error::UserWarning"),
+    ]
+
+    @pytest.fixture
+    def service(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        from services.chat.agent import ChatDeps
+
+        agent = Agent(TestModel(custom_output_text="pong"), deps_type=ChatDeps)
+        return ChatService(agent=agent)
+
+    async def test_chat_complete_records_usage(self, mock_db, service):
+        from models.chat import TokenUsage
+
+        output, session_id, usage = await service.chat_complete("user-1", "ping")
+
+        assert output == "pong"
+        assert usage["input_tokens"] > 0
+        assert usage["output_tokens"] > 0
+        assert usage["total_tokens"] == usage["input_tokens"] + usage["output_tokens"]
+        recorded = await TokenUsage.find_one(TokenUsage.session_id == session_id)
+        assert recorded.prompt_tokens == usage["input_tokens"]
+        assert recorded.completion_tokens == usage["output_tokens"]
+
+    async def test_chat_stream_records_usage(self, mock_db, service):
+        from models.chat import TokenUsage
+
+        chunks = [chunk async for chunk in service.chat_stream("user-1", "ping")]
+
+        session_id = chunks[0]["session_id"]
+        text = "".join(c["content"] for c in chunks if "content" in c)
+        usage = chunks[-1]["usage"]
+        assert text == "pong"
+        assert chunks[-1]["done"] is True
+        assert usage["prompt_tokens"] > 0
+        assert usage["completion_tokens"] > 0
+        assert (
+            usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"]
+        )
+        recorded = await TokenUsage.find_one(TokenUsage.session_id == session_id)
+        assert recorded.prompt_tokens == usage["prompt_tokens"]
+        assert recorded.completion_tokens == usage["completion_tokens"]
