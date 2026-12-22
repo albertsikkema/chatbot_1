@@ -396,7 +396,7 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
                     yield {"content": text}
 
                 # Get usage stats
-                usage = result.usage()
+                usage = result.usage
 
             # Save assistant message
             full_response = "".join(collected_content)
@@ -478,7 +478,7 @@ Provide a concise, comprehensive summary that captures key points, decisions, an
         await session.save()
 
         # Record usage
-        usage = result.usage()
+        usage = result.usage
         await self._record_usage(user_id, str(session.id), usage)
 
         return (
