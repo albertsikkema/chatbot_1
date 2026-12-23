@@ -121,12 +121,12 @@ def mock_get_chat_agent():
     mock_result = MagicMock()
     mock_result.output = "This is a mock response from the AI."
 
-    # usage() should return a simple object with attributes
+    # usage is a property returning a RunUsage-like object
     mock_usage = MagicMock()
-    mock_usage.request_tokens = 10
-    mock_usage.response_tokens = 20
+    mock_usage.input_tokens = 10
+    mock_usage.output_tokens = 20
     mock_usage.total_tokens = 30
-    mock_result.usage = MagicMock(return_value=mock_usage)
+    mock_result.usage = mock_usage
 
     mock_agent.run = AsyncMock(return_value=mock_result)
 
@@ -147,12 +147,12 @@ def mock_get_chat_agent():
 
     mock_stream_context.stream_text = mock_stream_text
 
-    # usage() should return a simple object with attributes
+    # usage is a property returning a RunUsage-like object
     mock_usage = MagicMock()
-    mock_usage.request_tokens = 10
-    mock_usage.response_tokens = 20
+    mock_usage.input_tokens = 10
+    mock_usage.output_tokens = 20
     mock_usage.total_tokens = 30
-    mock_stream_context.usage = MagicMock(return_value=mock_usage)
+    mock_stream_context.usage = mock_usage
 
     mock_agent.run_stream.return_value = mock_stream_context
 
